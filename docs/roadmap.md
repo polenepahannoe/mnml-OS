@@ -6,7 +6,7 @@ compare with the baseline. Each milestone ends in reviewable evidence.
 
 | Stage | Experiment | Review criterion |
 | --- | --- | --- |
-| 1 · Host baseline | Preserve both research files, replay by digest, prototype deterministic sequencing | Synthetic checks and four-lane demo run without hardware or vendor files. Real-image replay remains separate. |
+| 1 · Host baseline | Preserve both research files, replay by digest, prototype deterministic sequencing | Synthetic checks and four-lane demo run without hardware or vendor files. [A collaborator reports an exact real-image replay](analysis.md#externally-reported-reproduction). |
 | 2 · Ducking | Run the [stock audio protocol](audio-diagnostics.md) on the reported pattern and controlled variants | Publish settings and repeat ranges, identify confounds and decide which hypotheses survive. Preserve examples of desirable dynamics. |
 | 3 · Architecture | Independently check the [container and candidate subsystems](architecture.md) using lawfully held local inputs and documented evidence | Record provenance, version, competing explanations and confidence for each inference. Keep unresolved offsets and semantics labeled. |
 | 4 · Evolving sequences | Compare probability and cycle gates with gradual rotation, bounded mutations, seed recall and instant return to the original groove | Test reproducible replay, restart and fill transitions, unchanged timing of unaffected lanes and a simple live control scheme. |
