@@ -21,12 +21,13 @@
 
 ## Checks before review
 
-Use Python 3.11+ from the repository root. Keep host tooling usable
+Use Python 3.11+ and Node.js 24 from the repository root. Keep host tooling usable
 offline with the standard library. No service or device is required.
 
 ```sh
 python3 -m unittest discover -s tests -v
 python3 -m mnml.sequencer
+node --test tests/*.test.mjs
 git diff --check
 git diff --cached --check
 git diff --cached --stat
@@ -41,3 +42,9 @@ only on a matching, authorized local file.
 In the PR, state what changed, which checks actually ran and what still
 needs evidence. Distinguish synthetic validation from a real-image
 replay and keep hardware observations separate from proposed tests.
+
+For browser work, keep relative imports and the static app in
+`mnml/lab/`. Maintain deliberate audio startup. Run the
+[offline worklet check and listening procedure](docs/groovebox.md)
+and report browser coverage separately from Node tests. Keep deployment
+and repository settings unchanged unless explicitly authorized.

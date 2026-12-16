@@ -13,6 +13,11 @@ compare with the baseline. Each milestone ends in reviewable evidence.
 | 5 · Optional two-voice bass | Model overlapping notes, note-off ownership, stealing, accent, glide, retrigger and summed headroom on the host | Default mono and legato still match reference behavior. Check held notes, rapid repeats, loudness and timbre. Measure CPU and memory needs and identify unknown hardware budgets. |
 | 6 · Four-voice feasibility | Proceed only if two voices meet musical and resource targets | Demonstrate headroom for four voices plus drums and effects under worst-case load, or retain two. Host timing alone cannot prove device feasibility. |
 
+The [browser lab](groovebox.md) now provides host experiments for
+stages 2 and 4–6. Its kick-to-bass ducking and allocation modes are
+independent designs. Validating its output supplies no measurement
+of the instrument's behavior or available resources.
+
 ## Deployment boundary
 
 No deployable firmware generation while image integrity checks, update
