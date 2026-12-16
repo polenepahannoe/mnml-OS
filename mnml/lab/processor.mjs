@@ -3,8 +3,8 @@ import { Engine } from "./engine.mjs";
 class Groovebox extends AudioWorkletProcessor {
   constructor({ processorOptions }) {
     super();
-    this.engine = new Engine(sampleRate, processorOptions);
-    this.running = false;
+    this.engine = new Engine(sampleRate, processorOptions.pattern);
+    this.running = processorOptions.running ?? false;
     this.untilReport = 0;
     this.port.onmessage = ({ data }) => {
       if (data.pattern) this.engine.update(data.pattern);

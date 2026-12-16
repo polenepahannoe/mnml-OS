@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#141517">
+  <title>mnml OS — Groovebox</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./lab.css">
+  <script type="module" src="./lab.mjs"></script>
+</head>
+<body>
+<main>
+  <header>
+    <h1><svg width="38" height="28" viewBox="0 0 38 28" aria-hidden="true">
+      <path fill="currentColor" d="M0 26 10 2h7L7 26zm10 0L20 2h7L17 26zm10 0L30 2h7L27 26z"/>
+    </svg>mnml <span>OS</span></h1>
+    <span class="subtitle">Virtual groovebox</span>
+    <div class="end">
+      <span id="status" role="status">Audio idle</span>
+      <button id="restore" class="quiet" title="Restore the original demo and settings" data-icon="reset">Reset kit</button>
+      <button id="help" class="quiet" data-icon="help">Guide</button>
+    </div>
+  </header>
+
+  <section class="panel transport" aria-label="Transport and master">
+    <div class="buttons">
+      <button id="play" data-icon="play" title="Play or pause (Space)">Play</button>
+      <button id="stop" data-icon="stop" aria-label="Stop and rewind" title="Stop and rewind (Escape)"></button>
+    </div>
+    <div id="tempo">
+      <button aria-label="Decrease BPM">−</button>
+      <label><input type="number" min="60" max="200" id="bpm"> BPM</label>
+      <button aria-label="Increase BPM">+</button>
+    </div>
+    <div id="swing"></div>
+    <div class="display">
+      <div class="position">Bar<span id="bar">01</span></div>
+      <div class="position">Step<span id="step">01</span></div>
+      <canvas width="480" height="104" aria-label="Output oscilloscope"></canvas>
+    </div>
+    <div class="output">
+      <div class="between">Peak <output id="db">−∞ dBFS</output></div>
+      <div class="meter"><i id="peak"></i></div>
+      <div class="scale"><span>−48</span><span>−24</span><span>−12</span><span>0</span></div>
+    </div>
+    <div id="master"></div>
+  </section>
+  <p id="error" role="alert" hidden></p>
+
+  <section class="panel sequencer">
+    <div class="bar">
+      <h2 data-icon="grid">Sequencer</h2>
+      <div class="variation">
+        <label>Seed <input type="number" id="seed" min="0" max="99999"></label>
+        <label>Evolve <input type="range" id="evolve" min="0" max="100"><output></output></label>
+        <button id="fill" data-icon="fill" aria-pressed="false">Fill</button>
+      </div>
+      <div class="switch" id="tools" aria-label="Step interaction">
+        <button data-icon="draw">Draw</button><button data-icon="edit">Edit</button>
+      </div>
+    </div>
+    <div id="grid" aria-label="Track steps"></div>
+    <div id="editor"></div>
+  </section>
+
+  <div class="modules">
+    <section class="panel synth">
+      <div class="bar">
+        <h2 data-icon="wave">Acid bass</h2>
+        <div class="switch" id="wave" aria-label="Waveform">
+          <button data-icon="saw" aria-label="Saw" title="Sawtooth"></button>
+          <button data-icon="square" aria-label="Square" title="Square"></button>
+        </div>
+        <div class="switch" id="mode" aria-label="Voice allocation">
+          <button>Mono</button><button>Legato</button><button>Poly 2</button><button>Poly 4</button>
+        </div>
+      </div>
+      <div id="bassKnobs" class="knobs"></div>
+    </section>
+    <section class="panel duck">
+      <div class="bar">
+        <h2 data-icon="duck">Ducking</h2>
+        <span class="route">Kick → Bass</span>
+        <button id="duck" aria-label="Kick ducking" aria-pressed="false"><span>Bypass</span><i></i></button>
+      </div>
+      <div id="duckKnobs" class="knobs"></div>
+    </section>
+  </div>
+  <footer><span>mnml OS &nbsp;/&nbsp; DSP lab 02</span><span>Space · Play / pause &nbsp; &nbsp; Esc · Rewind &nbsp; &nbsp; Shift + click · Edit step</span></footer>
+</main>
+
+<dialog id="guide">
+  <form method="dialog">
+    <div class="between"><h2>Playing the groovebox</h2><button aria-label="Close guide">✕</button></div>
+    <p>Start with your monitors low. Press <b>Play</b> to start audio. The square stops and rewinds the pattern. Pause holds your place. Edits live in this tab until reload.</p>
+    <p><b>Draw</b> toggles hits. <b>Edit</b> or Shift + click selects a step without toggling it. The small stripe shows velocity. A white dot marks a conditional or chance step. M mutes a lane. Select a track name to change its length or press Generate to replace its rhythm using the pulse count and rotation.</p>
+    <p><b>Conditions</b> use one-based cycles per track. 2 of 3 plays on cycles 2, 5, 8… when the fill setting and chance also allow it. Try Fill for a pickup clap on step 16. Evolve uses the seed to shift non-kick rhythms by one step on later loops. Set it to zero to restore the written rhythm.</p>
+    <p><b>Bass</b> takes up to four pitches per step. Mono and Legato take the first. Set gate above 100% to overlap adjacent notes. Legato slides without a fresh attack. Try Poly 2 to hear the demo chords.</p>
+    <p><b>Ducking</b> reduces bass after a kick. Switch it on to compare with bypass. Drag knobs up or down, use arrow keys, or double-click for defaults. The output meter shows recent sample peaks.</p>
+    <p>This independent Web Audio experiment uses original synthesis. It makes no claim about the hardware's signal path.</p>
+  </form>
+</dialog>
+</body>
+</html>

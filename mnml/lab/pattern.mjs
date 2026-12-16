@@ -50,7 +50,7 @@ export function generate(track) {
 export function newPattern() {
   const rhythms = [
     [0, 4, 8, 12],
-    [4, 12],
+    [4, 12, 15],
     [0, 2, 3, 6, 8, 10, 11, 14],
     [0, 3, 6, 7, 10, 12, 14],
   ];
@@ -66,6 +66,10 @@ export function newPattern() {
       gate: i === 6 ? 140 : 85, accent: lane === 3 && i % 4 === 0,
     })),
   }));
+  // Keep the main backbeat and add a pickup clap while Fill is latched.
+  tracks[1].steps[15].fill = true;
+  tracks[1].steps[15].velocity = 60;
+  tracks[1].pulses = 2;
   return {
     tracks, bpm: 126, swing: 8, seed: 303, evolve: 0, fill: false, master: 80,
     bass: { mode: "MONO", wave: "Saw", cutoff: 550, resonance: 48,
