@@ -1,0 +1,3 @@
+# Preserve the archived research files across checkout platforms.
+/minimal_inspect.py text eol=lf
+/minimal_inspection.txt text eol=lf

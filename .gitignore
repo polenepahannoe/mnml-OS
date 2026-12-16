@@ -1,0 +1,24 @@
+# Host Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.coverage
+
+# Keep private research inputs and outputs outside the checkout.
+# These guards only catch common names.
+local/
+firmware/
+captures/
+*.bin
+*.img
+*.fw
+*.upd
+*.hex
+*.elf
+*.syx
+*.zip
+*.wav
+*.flac
+*.aif
+*.aiff
