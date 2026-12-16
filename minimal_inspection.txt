@@ -1,0 +1,128 @@
+SHA256: 4de0d2cc41eb13dd7f33104e896a63368f15d6be1cc085f85a8a2401d12c41ab
+Size: 1,416,001; product: 16; entry: 0xc0a24720
+Header checksum-like fields (algorithm not verified): 0x08eef40c, 0x5d76f2ab
+
+Sections: file offset, load address, size
+0x00000060 0xc0ab6720 0x000010b8
+0x00001124 0xc0ab6310 0x000000ec
+0x0000121c 0xc0ab6400 0x00000200
+0x00001428 0xc0959c00 0x000d76c0
+0x000d8af4 0xc0959970 0x00000290
+0x000d8d90 0xc0a312c0 0x00080599
+0x00159335 0xc0ab5514 0x0000080c
+
+Selected readable names and candidate references
+
+0x001537b8 / 0xc0aabce8 NSt3__210__function6__funcIZN9Sequencer17SequencerRecorder10removeNoteERKNS2_4NoteEibEUliS6_E_NS_9allocatorIS7_EEFviS6_EEE
+  name reference 0xc0ab0ee4; candidate RTTI 0xc0ab0ee0
+    candidate vtable typeinfo slot 0xc0aae5c4; 0xc0a30540 0xc0a30520 0xc0a26960 0xc0a2a5e0
+
+0x00153e08 / 0xc0aac338 N5Asset33DataStructurePrmLockTrackTemplateINS_28DataStructurePrmLockTemplateIjLNS_12PrmLockIndexE20EEEEE
+  name reference 0xc0ab0cb0; candidate RTTI 0xc0ab0cac
+    candidate vtable typeinfo slot 0xc0aae024; 0xc0a2e0a0 0xc0a2e080 0xc0a25d60 0xc0a25a60
+
+0x00153e78 / 0xc0aac3a8 N5Asset33DataStructurePrmLockTrackTemplateINS_28DataStructurePrmLockTemplateItLNS_12PrmLockIndexE14EEEEE
+  name reference 0xc0ab0cbc; candidate RTTI 0xc0ab0cb8
+    candidate vtable typeinfo slot 0xc0aae04c; 0xc0a2e0e0 0xc0a2e0c0 0xc0a23460 0xc0a22f60
+
+0x00154d00 / 0xc0aad230 N5Asset13DataStructureINS_17DataStructureBassELi1EEE
+  name reference 0xc0ab0b60; candidate RTTI 0xc0ab0b5c
+    candidate vtable typeinfo slot 0xc0aad54c; 0xc0a2b980 0xc0a290e0 0xc0a1bf80 0xc0a20d40
+
+0x00154ec0 / 0xc0aad3f0 N9Sequencer36SequencerProgressVoicePlayerDelegateE
+  name reference 0xc0ab12ac; candidate RTTI 0xc0ab12a8
+    candidate vtable typeinfo slot 0xc0aacf74; 0xc0a2f7e0 0xc0a2f7c0 0xc0a2ed80 0xc0a2edc0
+
+0x001556b8 / 0xc0aadbe8 N9Sequencer23SequencerHostControllerE
+  name reference 0xc0aafcdc; candidate RTTI 0xc0aafcd8
+
+0x001556e0 / 0xc0aadc10 N9Sequencer23SequencerPlayerDelegateE
+  name reference 0xc0ab129c; candidate RTTI 0xc0ab1298
+
+0x00155780 / 0xc0aadcb0 N8Envelope16TB303FilterSlopeIfLi2EEE
+  name reference 0xc0ab0d28; candidate RTTI 0xc0ab0d24
+
+0x00156360 / 0xc0aae890 N5Asset23DataArchiverPatternNameE
+  name reference 0xc0ab0c98; candidate RTTI 0xc0ab0c94
+    candidate vtable typeinfo slot 0xc0aadfd4; 0xc0a2e020 0xc0a2e000 0xc09db924 0xc09db7c0
+
+0x001563d8 / 0xc0aae908 N8Envelope13TB303AccSlopeIfLi2EEE
+  name reference 0xc0ab0d1c; candidate RTTI 0xc0ab0d18
+
+0x00156400 / 0xc0aae930 N8SoundOSC17OSCTB303GeneratorIfEE
+  name reference 0xc0ab0d58; candidate RTTI 0xc0ab0d54
+    candidate vtable typeinfo slot 0xc0aacc74; 0xc0a231e0 0xc0a2e600 0xc0a01c60 0xc0a2bd40
+
+0x001567e0 / 0xc0aaed10 N5Voice21VoiceAssignerBaseMonoE
+  name reference 0xc0ab0d04; candidate RTTI 0xc0ab0d00
+
+0x00156800 / 0xc0aaed30 N5Voice21VoiceAssignerDelegateE
+  name reference 0xc0ab124c; candidate RTTI 0xc0ab1248
+
+0x00156880 / 0xc0aaedb0 N9Sequencer17SequencerRecorderE
+  name reference 0xc0aafcc4; candidate RTTI 0xc0aafcc0
+
+0x00156d20 / 0xc0aaf250 N8Envelope10TB303SlopeIfLi3EEE
+  name reference 0xc0ab0d10; candidate RTTI 0xc0ab0d0c
+
+0x00156d60 / 0xc0aaf290 N9Sequencer16RealTimeRecorderE
+  name reference 0xc0aafcac; candidate RTTI 0xc0aafca8
+
+0x00156de0 / 0xc0aaf310 N5Asset19DataArchiverPatternE
+  name reference 0xc0ab0c5c; candidate RTTI 0xc0ab0c58
+    candidate vtable typeinfo slot 0xc0aadf5c; 0xc0a2de40 0xc0a2de20 0xc09dbd8c 0xc09dbf14
+
+0x00156e20 / 0xc0aaf350 N5Voice19VoiceAssignerLegatoE
+  name reference 0xc0ab0cf8; candidate RTTI 0xc0ab0cf4
+    candidate vtable typeinfo slot 0xc0aacbf4; 0xc0a299e0 0xc0a235a0 0xc09d6b90 0xc0a2e240
+
+0x00156e40 / 0xc0aaf370 N9Sequencer15SequencerEngineE
+  name reference 0xc0ab128c; candidate RTTI 0xc0ab1288
+
+0x00156e60 / 0xc0aaf390 N9Sequencer15SequencerPlayerE
+  name reference 0xc0ab0de8; candidate RTTI 0xc0ab0de4
+    candidate vtable typeinfo slot 0xc0aabed4; 0xc0a2f620 0xc0a2e860 0xc0a2f640 0xc0a2e9e0
+
+0x00156fe0 / 0xc0aaf510 N11SoundEffect10CompressorE
+  name reference 0xc0ab0a70; candidate RTTI 0xc0ab0a6c
+    candidate vtable typeinfo slot 0xc0aaef54; 0xc0a2eec0 0xc0a10c40 0xc0a29b00 0xc0a2b780
+
+0x00157000 / 0xc0aaf530 N5Asset17DataArchiverTrackE
+  name reference 0xc0ab0bf0; candidate RTTI 0xc0ab0bec
+    candidate vtable typeinfo slot 0xc0aadebc; 0xc0a2dd00 0xc0a2dce0 0xc09db728 0xc09db984
+
+0x00157060 / 0xc0aaf590 N5Asset17DataStructureBassE
+  name reference 0xc0ab0c14; candidate RTTI 0xc0ab0c10
+    candidate vtable typeinfo slot 0xc0aadee4; 0xc0a2dd80 0xc0a2dd60 0xc0a15aac 0xc0a15ac4
+
+0x001570a0 / 0xc0aaf5d0 N5Voice17VoiceAssignerBaseE
+  name reference 0xc0ab1244; candidate RTTI 0xc0ab1240
+    candidate vtable typeinfo slot 0xc0aacb34; 0xc0a2e1a0 0xc0a25de0 0xc0a30760 0xc0a30760
+
+0x001570c0 / 0xc0aaf5f0 N5Voice17VoiceAssignerLoopE
+  name reference 0xc0ab0ce0; candidate RTTI 0xc0ab0cdc
+    candidate vtable typeinfo slot 0xc0aacb74; 0xc0a299e0 0xc0a235a0 0xc09c63d0 0xc0a2e1c0
+
+0x001570e0 / 0xc0aaf610 N5Voice17VoiceAssignerMonoE
+  name reference 0xc0ab0cec; candidate RTTI 0xc0ab0ce8
+    candidate vtable typeinfo slot 0xc0aacbb4; 0xc0a299e0 0xc0a235a0 0xc09bffc4 0xc0a2e1e0
+
+0x001573c0 / 0xc0aaf8f0 N9Sequencer12StepRecorderE
+  name reference 0xc0aafc94; candidate RTTI 0xc0aafc90
+
+0x00157500 / 0xc0aafa30 N5Asset15DataHandlerBassE
+  name reference 0xc0ab0bb4; candidate RTTI 0xc0ab0bb0
+    candidate vtable typeinfo slot 0xc0aad63c; 0xc0a2bac0 0xc0a29560 0xc0a1bf80 0xc0a20d40
+
+0x00157560 / 0xc0aafa90 N9Sequencer11VoicePlayerE
+  name reference 0xc0aaecb4; candidate RTTI 0xc0aaecb0
+    candidate vtable typeinfo slot 0xc0aab3fc; 0xc0a2f5e0 0xc0a2e840 0xc0a2f5c0 0xc09c9e84
+    candidate vtable typeinfo slot 0xc0aab4a4; 0xc09c9be0 0xc09c9bf4 0xc09ca1d8 0xc09ca220
+
+0x00157c58 / 0xc0ab0188 N8SoundOSC9RandomLFOE
+  name reference 0xc0ab0ddc; candidate RTTI 0xc0ab0dd8
+    candidate vtable typeinfo slot 0xc0aaffc4; 0xc0a2f5a0 0xc0a26160 0xc0a2a040 0xc0a2f580
+
+0x00158360 / 0xc0ab0890 11MIDINoteMap
+  name reference 0xc0ab0944; candidate RTTI 0xc0ab0940
+    candidate vtable typeinfo slot 0xc0aaedf4; 0xc09f6cc0 0xc0a2e3e0 0xc09f6aec 0xc09f69e8
