@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>mnml OS · Offline worklet check</title>
+<button>Run eight offline renders</button>
+<pre></pre>
+<script type="module">
+import { Engine } from "../mnml/lab/engine.mjs";
+import { newPattern, modes } from "../mnml/lab/pattern.mjs";
+
+const button = document.querySelector("button");
+const log = document.querySelector("pre");
+
+async function render(mode, enabled) {
+  const pattern = newPattern();
+  pattern.bpm = 120;
+  pattern.bass.mode = mode;
+  pattern.duck.enabled = enabled;
+  pattern.fill = mode === "POLY 4";
+  pattern.tracks[3].steps[0].notes = [36, 43, 48, 51];
+  const context = new OfflineAudioContext(1, 192000, 48000);
+  await context.audioWorklet.addModule("../mnml/lab/processor.mjs");
+  // Offline rendering can finish before asynchronous port messages arrive.
+  const worklet = new AudioWorkletNode(context, "mnml-groovebox", {
+    numberOfInputs: 0, outputChannelCount: [1], processorOptions: { pattern, running: true },
+  });
+  worklet.connect(context.destination);
+  const signal = (await context.startRendering()).getChannelData(0);
+  const reference = new Engine(context.sampleRate, pattern);
+  let peak = 0, energy = 0, error = 0;
+  for (const sample of signal) {
+    peak = Math.max(peak, Math.abs(sample));
+    energy += sample * sample;
+    error = Math.max(error, Math.abs(sample - reference.sample()));
+  }
+  const rms = Math.sqrt(energy / signal.length);
+  log.textContent += `${mode} duck=${enabled} peak=${peak} rms=${rms} max error=${error}\n`;
+  if (!(rms > 0.02 && rms < peak && peak < 1 && error < 1e-5)) {
+    throw new Error("Unexpected level or worklet mismatch");
+  }
+  return rms;
+}
+
+button.onclick = async () => {
+  button.disabled = true;
+  log.textContent = "";
+  try {
+    for (const mode of Object.keys(modes)) {
+      const dry = await render(mode, false);
+      const wet = await render(mode, true);
+      if (wet >= dry) throw new Error("Expected a lower RMS with ducking on this pattern");
+    }
+    log.textContent += "PASS";
+  } catch (error) {
+    log.textContent += "FAIL " + error;
+  } finally {
+    button.disabled = false;
+  }
+};
+</script>
+</html>

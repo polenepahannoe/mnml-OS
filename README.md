@@ -6,11 +6,29 @@ seem to duck when the drums hit together and how to make a pattern evolve
 without losing the original groove.
 
 **Current scope is host-only.** This repository contains read-only
-research tools and sequencing prototypes. There is no installable
+research tools and an independent browser groovebox. There is no installable
 firmware. The cause of ducking, processor roles, memory addresses and
 available voice count remain open questions.
 
-## Try it
+## Play the virtual groovebox
+
+From the repository root, start a static server with Python 3.11+.
+
+```sh
+python3 -m http.server 8765 --bind 127.0.0.1 --directory mnml/lab
+```
+
+Open `http://localhost:8765/` in a modern browser, start with your
+monitor volume low and press **Play**. Try **Poly 2**, **Fill** and
+the **Ducking** switch. Choose **Edit** to change individual notes.
+The synth and drums are generated locally with Web Audio. There are
+no downloaded samples, package installs or hardware connections.
+
+The [DSP lab guide](docs/groovebox.md) covers controls, audio comparisons,
+tests and limitations. The prototype explores musical ideas independently
+of the hardware. The stock mixer and voice allocation remain unverified.
+
+## Python research tools
 
 Use Python 3.11 or newer from the repository root. The standard library
 is sufficient. No device, vendor image or network access is needed.

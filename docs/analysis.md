@@ -3,6 +3,16 @@
 Run from the repository root with Python 3.11 or newer. Everything runs on
 the host using the standard library. There is no hardware or network step.
 
+## Externally reported reproduction
+
+A project collaborator reports independently replaying the inspection
+on the original uploaded firmware with Python 3.13.5. They reported
+that the SHA-256 below and the entire archived report matched exactly.
+This is an external report. The Assignment 002 implementation and tests
+did not access the binary. The match supports reproducibility of the
+inspection while leaving device behavior and the proposed address map
+unverified.
+
 ## With only the checkout
 
 ```sh
