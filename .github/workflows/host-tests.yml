@@ -41,3 +41,32 @@ jobs:
           for module in mnml/lab/*.mjs; do
             node --check "$module"
           done
+      - name: Check the static site under the repository prefix
+        run: |
+          sh .github/stage-lab.sh "$RUNNER_TEMP/mnml-OS"
+          LAB_DIR="$RUNNER_TEMP/mnml-OS" node --test --test-name-pattern="Pages project prefix" tests/multitimbral.test.mjs
+
+  pages:
+    needs: [test, groovebox]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    concurrency:
+      group: github-pages
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: sh .github/stage-lab.sh "$RUNNER_TEMP/site"
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: ${{ runner.temp }}/site
+      - id: publish
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

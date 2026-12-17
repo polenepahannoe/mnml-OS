@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { pathToFileURL } from "node:url";
 import { readFileSync, existsSync } from "node:fs";
 import { Engine } from "../mnml/lab/engine.mjs";
 import { euclidean, makeTrack, newPattern, stepAt } from "../mnml/lab/pattern.mjs";
@@ -240,7 +241,7 @@ test("nine drums plus full-scale stereo and eight correlated voices have headroo
 });
 
 test("all browser assets and worklet imports resolve under a Pages project prefix", () => {
-  const root = new URL("../mnml/lab/", import.meta.url);
+  const root = process.env.LAB_DIR ? pathToFileURL(process.env.LAB_DIR + "/") : new URL("../mnml/lab/", import.meta.url);
   const prefix = new URL("https://example.org/mnml-OS/");
   const seen = new Set();
   function check(path) {
