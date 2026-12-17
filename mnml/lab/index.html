@@ -15,7 +15,7 @@
     <h1><svg width="38" height="28" viewBox="0 0 38 28" aria-hidden="true">
       <path fill="currentColor" d="M0 26 10 2h7L7 26zm10 0L20 2h7L17 26zm10 0L30 2h7L27 26z"/>
     </svg>mnml <span>OS</span></h1>
-    <span class="subtitle">Virtual groovebox</span>
+    <span class="subtitle">Acid groovebox</span>
     <div class="end">
       <span id="status" role="status">Audio idle</span>
       <button id="restore" class="quiet" title="Restore the original demo and settings" data-icon="reset">Reset kit</button>
@@ -40,9 +40,10 @@
       <canvas width="480" height="104" aria-label="Output oscilloscope"></canvas>
     </div>
     <div class="output">
-      <div class="between">Peak <output id="db">−∞ dBFS</output></div>
+      <div class="between">Master <output id="db">−∞ dBFS</output></div>
       <div class="meter"><i id="peak"></i></div>
-      <div class="scale"><span>−48</span><span>−24</span><span>−12</span><span>0</span></div>
+      <div class="between">Bass <output id="bassDb">−∞ dBFS</output></div>
+      <div class="meter"><i id="bassPeak"></i></div>
     </div>
     <div id="master"></div>
   </section>
@@ -51,53 +52,76 @@
   <section class="panel sequencer">
     <div class="bar">
       <h2 data-icon="grid">Sequencer</h2>
+      <button id="addAcid" aria-pressed="false">+ Acid 2</button>
       <div class="variation">
         <label>Seed <input type="number" id="seed" min="0" max="99999"></label>
         <label>Evolve <input type="range" id="evolve" min="0" max="100"><output></output></label>
         <button id="fill" data-icon="fill" aria-pressed="false">Fill</button>
       </div>
+      <button id="keys" aria-pressed="false">Keyboard</button>
       <div class="switch" id="tools" aria-label="Step interaction">
         <button data-icon="draw">Draw</button><button data-icon="edit">Edit</button>
       </div>
     </div>
     <div id="grid" aria-label="Track steps"></div>
     <div id="editor"></div>
+    <section id="keyboard" hidden>
+      <div class="bar">
+        <h2 id="target"></h2>
+        <button id="down" aria-label="Octave down">−</button><output id="octave"></output>
+        <button id="up" aria-label="Octave up">+</button>
+        <button id="write" aria-pressed="false">Step write</button>
+        <button id="record" aria-pressed="false">● Record</button>
+      </div>
+      <div id="piano"></div>
+    </section>
+    <div id="channel">
+      <div id="source"></div>
+      <div id="soundKnobs" class="knobs"></div>
+    </div>
   </section>
 
   <div class="modules">
     <section class="panel synth">
       <div class="bar">
-        <h2 data-icon="wave">Acid bass</h2>
+        <h2 data-icon="wave"><span id="acidName">Acid 1</span></h2>
         <div class="switch" id="wave" aria-label="Waveform">
           <button data-icon="saw" aria-label="Saw" title="Sawtooth"></button>
           <button data-icon="square" aria-label="Square" title="Square"></button>
+          <button aria-label="Triangle">Tri</button><button aria-label="Rectangle">Rect</button>
         </div>
         <div class="switch" id="mode" aria-label="Voice allocation">
           <button>Mono</button><button>Legato</button><button>Poly 2</button><button>Poly 4</button>
         </div>
       </div>
       <div id="bassKnobs" class="knobs"></div>
+      <div id="extra" class="knobs"></div>
     </section>
     <section class="panel duck">
       <div class="bar">
         <h2 data-icon="duck">Ducking</h2>
-        <span class="route">Kick → Bass</span>
+        <span class="route">Kicks → Acid bus</span>
         <button id="duck" aria-label="Kick ducking" aria-pressed="false"><span>Bypass</span><i></i></button>
       </div>
       <div id="duckKnobs" class="knobs"></div>
+      <div id="gainReduction"><button id="listen" aria-pressed="false" title="Monitor the acid bus while keeping kick triggers">Bass listen</button><span>Reduction</span><meter max="1" value="0"></meter><output>0 dB</output></div>
+      <div class="between quickTitle"><strong id="quickTitle"></strong><button class="quiet" id="assign" aria-pressed="false">Assign</button></div>
+      <div id="quick"></div>
     </section>
   </div>
-  <footer><span>mnml OS &nbsp;/&nbsp; DSP lab 02</span><span>Space · Play / pause &nbsp; &nbsp; Esc · Rewind &nbsp; &nbsp; Shift + click · Edit step</span></footer>
+  <footer><span>mnml OS &nbsp;/&nbsp; DSP lab 03</span><span>Space · Play / pause &nbsp; &nbsp; Esc · Rewind &nbsp; &nbsp; Shift + click · Edit step</span></footer>
 </main>
 
 <dialog id="guide">
   <form method="dialog">
     <div class="between"><h2>Playing the groovebox</h2><button aria-label="Close guide">✕</button></div>
-    <p>Start with your monitors low. Press <b>Play</b> to start audio. The square stops and rewinds the pattern. Pause holds your place. Edits live in this tab until reload.</p>
-    <p><b>Draw</b> toggles hits. <b>Edit</b> or Shift + click selects a step without toggling it. The small stripe shows velocity. A white dot marks a conditional or chance step. M mutes a lane. Select a track name to change its length or press Generate to replace its rhythm using the pulse count and rotation.</p>
+    <p>Start with your monitors low. Press <b>Play</b> or play a note to start audio. The square stops and rewinds the pattern. Pause holds your place. Edits live in this tab until reload.</p>
+    <p><b>Draw</b> toggles hits. <b>Edit</b> or Shift + click selects a step without toggling it. The small stripe shows velocity. A white dot marks a conditional or chance step. M mutes a lane. Select a track name to change its length or press Preview and Apply to replace its rhythm using the pulse count and rotation.</p>
+    <p><b>Keyboard</b> targets your selected row. Use A W S E D F T G Y H U J K, or play the piano with touch. Step write enters notes into a selected pad. Record writes to the playing step. Hold notes together to enter chords in Poly mode.</p>
+    <p>Keys <b>1–6</b> always play the last selected acid track. Assign changes their pitches. Enable Acid 2 for a second independent melody. Select tracks 7–9 for a local mono sample or 10 for stereo. Use C3 for original speed.</p>
     <p><b>Conditions</b> use one-based cycles per track. 2 of 3 plays on cycles 2, 5, 8… when the fill setting and chance also allow it. Try Fill for a pickup clap on step 16. Evolve uses the seed to shift non-kick rhythms by one step on later loops. Set it to zero to restore the written rhythm.</p>
     <p><b>Bass</b> takes up to four pitches per step. Mono and Legato take the first. Set gate above 100% to overlap adjacent notes. Legato slides without a fresh attack. Try Poly 2 to hear the demo chords.</p>
-    <p><b>Ducking</b> reduces bass after a kick. Switch it on to compare with bypass. Drag knobs up or down, use arrow keys, or double-click for defaults. The output meter shows recent sample peaks.</p>
+    <p><b>Ducking</b> reduces bass after a kick. Switch it on to compare with bypass. Bass listen isolates the acid mix while keeping kick triggers. Drag knobs up or down, use arrow keys, or double-click for defaults. The output meter shows recent sample peaks.</p>
     <p>This independent Web Audio experiment uses original synthesis. It makes no claim about the hardware's signal path.</p>
   </form>
 </dialog>

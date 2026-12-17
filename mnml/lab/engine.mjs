@@ -178,6 +178,10 @@ export class Engine {
       right += b;
     }
     this.bassPeak = Math.max(this.bassPeak, Math.abs(bassL), Math.abs(bassR));
+    if (this.pattern.listen) {
+      left = bassL;
+      right = bassR;
+    }
     left *= master / 100;
     this.right = right * master / 100;
     this.masterPeak = Math.max(this.masterPeak, Math.abs(left), Math.abs(this.right));

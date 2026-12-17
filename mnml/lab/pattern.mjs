@@ -31,7 +31,8 @@ export function stepAt(pattern, lane, tick) {
   const shift = lane !== 0 && cycle > 1 && draw(seed, cycle, -1) < pattern.evolve / 100
     ? (draw(seed, cycle, -2) < 0.5 ? -1 : 1) : 0;
   const step = steps[index];
-  const hit = steps[(index - shift + length) % length].active &&
+  const source = (index - shift + length) % length;
+  const hit = (pattern.tracks[lane].preview?.[source] ?? steps[source].active) &&
     (cycle - 1) % step.every === step.on - 1 &&
     (step.fill === null || step.fill === pattern.fill) &&
     draw(seed, cycle, index) < step.chance / 100;

@@ -305,3 +305,110 @@ dialog b, #error { color: #ff9566; }
   #seed { width: 58px; }
   .lane { gap: 5px; }
 }
+
+/* Multitimbral mixer */
+[hidden] { display: none !important; }
+main { padding-top: 16px; }
+header { margin-bottom: 15px; }
+.sequencer { margin: 12px 0; padding-top: 12px; }
+.sequencer > .bar { flex-wrap: wrap; gap: 10px; }
+.transport { padding-block: 11px; }
+.meter { height: 6px; margin: 4px 0 6px; }
+#bassPeak { display: block; height: 100%; background: #b29afc; clip-path: inset(0 calc(100% - var(--peak,0%)) 0 0); }
+.lane0,.lane1 { --color: #ff834b; }
+.lane2,.lane3 { --color: #ffc569; }
+.lane4,.lane5 { --color: #58d5bc; }
+.lane6,.lane7,.lane8 { --color: #7cbfff; }
+.lane9 { --color: #f084b2; }
+.lane10 { --color: #b79afe; }
+.lane11 { --color: #ec99eb; }
+#grid { margin: 12px 0; }
+.lane { margin-bottom: 5px; }
+.name { font-size: 13px; min-height: 25px; }
+.name small { padding: 3px 2px; color: #a3a4aa; font: 11px var(--mono); }
+.name[aria-pressed=true] { text-decoration: none; }
+.name[aria-pressed=true] small { color: var(--ink); background: var(--color); border-radius: 3px; }
+.mute { min-height: 22px; }
+.pad { height: clamp(24px, 3.1vh, 32px); border-radius: 4px; }
+.pad[aria-pressed=true]::after { bottom: 2px; height: 2px; }
+.pad.preview { outline: 1px dashed var(--color); }
+.pad.chosen { outline: 2px solid white; }
+.pad.playing { box-shadow: inset 0 0 10px #ffffff4d; }
+.pad:disabled { opacity: .14; }
+#editor { padding: 9px 0; min-height: 54px; }
+#editor.editing { gap: 7px; }
+.modules .bar { padding-bottom: 10px; min-height: 47px; flex-wrap: wrap; }
+.knobs { padding-top: 14px; }
+.knob { gap: 4px; }
+.dial { width: clamp(44px, 4vw, 55px); }
+#extra { align-items: center; }
+#extra button[aria-pressed=true], #addAcid[aria-pressed=true] { background: #b79afe; color: #201429; }
+#gainReduction, #quick, #channel, #source { display: flex; gap: 10px; align-items: center; }
+#gainReduction { margin: 14px 0 10px; color: #bbbcc1; font: 12px var(--mono); }
+#gainReduction output { min-width: 56px; text-align: right; color: var(--orange); }
+meter { flex: 1; height: 14px; }
+meter::-webkit-meter-bar { border: none; background: #16171a; }
+meter::-webkit-meter-optimum-value { background: var(--orange); }
+.quickTitle { color: #b79afe; margin-bottom: 5px; }
+.quickTitle button { padding: 2px 8px; min-height: 26px; }
+#quick { display: grid; grid-template-columns: repeat(6,1fr); gap: 5px; }
+#quick button, #piano button { touch-action: none; user-select: none; flex-direction: column; padding: 4px 0; gap: 3px; font: bold 12px var(--mono); }
+#quick select { width: 100%; min-width: 0; font-size: 11px; }
+#quick small, #piano small { opacity: .7; }
+#piano { display: flex; gap: 3px; margin-top: 10px; justify-content: center; }
+#piano .white { background: linear-gradient(#fdf9f1,#e4dfdb); color: #202023; width: 12%; height: 95px; justify-content: flex-end; }
+#piano .black { width: 7%; margin: 0 calc(-3.5% - 1.5px); background: #292a2e; height: 58px; z-index: 1; }
+#quick button.held, #piano button.held, #keys[aria-pressed=true], #keyboard button[aria-pressed=true], #source button[aria-pressed=true] {
+  background: #ff844d; color: var(--ink);
+}
+#keyboard #record[aria-pressed=true] { background: #fc6861; }
+#keyboard, #channel { border-top: 1px solid var(--line); padding: 12px 0; }
+#keyboard .bar { gap: 8px; flex-wrap: wrap; }
+#target { margin-right: auto; }
+#source { flex-wrap: wrap; }
+#source select { width: auto; }
+#source input, #source span { max-width: 184px; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#source span { color: #abd9c4; }
+#soundKnobs { flex: 1; gap: 12px; padding: 0; min-width: 56%; }
+#soundKnobs .dial { width: 43px; }
+@media (min-width: 761px) {
+  .row { grid-template-columns: 126px repeat(16,minmax(0,1fr)) clamp(73px,8vw,114px); }
+  .lane:nth-child(7), .lane:nth-child(11), .lane:nth-child(12) { margin-top: 9px; }
+}
+@media (max-width: 1050px) {
+  .name { font-size: 12px; }
+  .variation { gap: 8px; }
+  .sequencer .bar { gap: 7px; }
+  .bar button { padding-inline: 7px; }
+  .bar svg { display: none; }
+  #wave svg { display: block; }
+  .synth .bar { flex-wrap: wrap; }
+  .dial { width: 46px; }
+  .route { display: block; }
+}
+@media (max-width: 760px) {
+  #grid { max-height: 47vh; overflow-y: auto; padding: 0 4px; scrollbar-width: thin; }
+  .lane { margin: 7px 0 14px; }
+  .pad { height: 34px; }
+  .track { margin-right: 4px; }
+  #channel { flex-wrap: wrap; }
+  #source { margin-bottom: 8px; }
+  #soundKnobs, #extra { flex-wrap: wrap; gap: 10px; }
+  #soundKnobs .knob { width: 26%; }
+  #piano button { font-size: 10px; }
+  #piano .black { width: 8%; margin-inline: calc(-4% - 1.5px); }
+  #target { width: 100%; font-size: 13px; }
+  #keyboard .bar { gap: 4px; }
+  #keyboard button { font-size: 11px; }
+  .transport { grid-template-columns: 1fr 110px auto; }
+  .position { font-size: 9px; }
+  #quick select { padding-inline: 0; }
+  .route { font-size: 9px; }
+  #tools { margin-left: auto; }
+  #tools svg { display: none; }
+}
+
+#listen { padding: 4px 7px; font-size: 11px; min-height: 25px; }
+#listen[aria-pressed=true] { color: #241c34; background: #b79afe; }
+#gainReduction meter { min-width: 35px; width: 60px; }
+#gainReduction { flex-wrap: wrap; gap: 6px; }
