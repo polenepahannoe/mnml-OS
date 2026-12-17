@@ -259,3 +259,14 @@ test("all browser assets and worklet imports resolve under a Pages project prefi
   assert.ok(seen.has("./processor.mjs"));
   assert.ok(seen.has("./sounds.mjs"));
 });
+
+test("switching to loop after a one-shot key-up cannot latch the old note", () => {
+  const patch = { ...makeTrack(9).sample, loop: false };
+  const sampler = new Sampler(rate);
+  sampler.trigger({ rate, channels: [[1, 0.5]] }, patch, 0, 100, 4);
+  sampler.release(4, patch);
+  patch.loop = true;
+  assert.equal(sampler.sample(patch)[0], 1);
+  assert.equal(sampler.sample(patch)[0], 0.5);
+  assert.equal(sampler.sample(patch)[0], 0);
+});

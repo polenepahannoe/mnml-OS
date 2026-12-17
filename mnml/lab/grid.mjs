@@ -1,4 +1,4 @@
-import { $, clamp, icon, pad, segment } from "./controls.mjs";
+import { $, clamp, pad, segment } from "./controls.mjs";
 import { euclidean, names } from "./pattern.mjs";
 
 const pitches = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"];
@@ -64,8 +64,10 @@ export function setupGrid(pattern, update, performance, onSelect, keyboardOpen) 
       <button class="name"><small>${pad(n + 1)}</small>${names[n]}</button>
       <button class="mute" aria-label="Mute ${names[n]}" aria-pressed="false">M</button>
     </div>`;
-    row.querySelector(".name").onclick = () => choose(n, 0, false);
+    row.querySelector(".name").onclick = () => choose(n, 0, keyboardOpen());
     const mute = row.querySelector(".mute");
+    mute.setAttribute("aria-pressed", track.mute);
+    row.classList.toggle("muted", track.mute);
     mute.onclick = () => {
       track.mute = !track.mute;
       mute.setAttribute("aria-pressed", track.mute);
@@ -76,7 +78,7 @@ export function setupGrid(pattern, update, performance, onSelect, keyboardOpen) 
       const button = document.createElement("button");
       button.className = "pad";
       button.onclick = e => {
-        const edit = editing || e.shiftKey || keyboardOpen();
+        const edit = editing || e.shiftKey;
         const preview = track.preview;
         if (preview) delete track.preview;
         if (!edit) step.active = !step.active;
@@ -217,7 +219,7 @@ export function setupGrid(pattern, update, performance, onSelect, keyboardOpen) 
       value => { step.fill = [null, true, false][value]; });
   }
 
-  segment($("#tools"), [false, true], false, edit => choose(lane, index, edit));
+  segment($("#tools"), [false, true], false, edit => { performance.releaseAll(); choose(lane, index, edit); });
   choose(lane, index, editing);
   let lastTick;
   function display(tick, peaks) {

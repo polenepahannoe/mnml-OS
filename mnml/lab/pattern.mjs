@@ -92,7 +92,7 @@ export function makeTrack(index) {
   if (acid) track.patch = acidPatch(index > firstAcid);
   if (index < drums.length) track.drum = drumPatch(drums[index]);
   if (index >= 6 && index <= 9) {
-    track.sample = { tune: 0, filter: 0, start: 0, length: 100, slope: 0, crossfade: 5, loop: false };
+    track.sample = { tune: 0, filter: 0, start: 0, length: 100, slope: 0, crossfade: 5, loop: index === 9 };
   }
   return track;
 }

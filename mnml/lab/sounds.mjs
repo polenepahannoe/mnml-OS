@@ -107,6 +107,7 @@ export class Sampler {
     this.clip = clip;
     this.active = true;
     this.owner = owner;
+    this.held = true;
     this.pitch = pitch;
     this.volume = velocity / 100;
     const size = clip.channels[0].length;
@@ -117,7 +118,9 @@ export class Sampler {
   }
 
   release(owner, patch) {
-    if (owner === this.owner && patch.loop) this.active = false;
+    if (owner !== this.owner) return;
+    this.held = false;
+    if (patch.loop) this.active = false;
   }
 
   sample(patch) {
@@ -126,9 +129,11 @@ export class Sampler {
       return this.output;
     }
     const { start, size, position, clip } = this;
-    const fade = patch.loop ? Math.floor(size * patch.crossfade / 200) : 0;
+    // A released one-shot must not become an ownerless loop on a mode edit.
+    const looping = patch.loop && this.held;
+    const fade = looping ? Math.floor(size * patch.crossfade / 200) : 0;
     const overlap = position - (size - fade);
-    const slope = patch.loop ? 0 : patch.slope;
+    const slope = looping ? 0 : patch.slope;
     const progress = position / size;
     const amp = slope === 0 ? 1 : (slope > 0 ? progress : 1 - progress) ** (Math.abs(slope) / 25);
     for (let i = 0; i < clip.channels.length; i++) {
@@ -143,7 +148,7 @@ export class Sampler {
     if (clip.channels.length === 1) this.output[1] = this.output[0];
     this.position += clip.rate / this.rate * 2 ** ((this.pitch + patch.tune) / 12);
     if (this.position >= size) {
-      if (patch.loop) this.position = fade + (this.position - size) % (size - fade);
+      if (looping) this.position = fade + (this.position - size) % (size - fade);
       else this.active = false;
     }
     return this.output;
