@@ -1,143 +1,186 @@
-# Virtual groovebox and DSP lab
+# Multitimbral groovebox and DSP lab
 
-The lab is an independent host instrument for testing musical ideas.
-It synthesizes every sound locally. It uses no firmware, hardware,
-samples or vendor code. It makes no attempt at cycle-accurate emulation.
-The [collaborator's inspection replay](analysis.md#externally-reported-reproduction)
-is separate research.
+This independent browser instrument synthesizes its own drums and acid
+sounds. It can also play audio selected from your computer. See the
+[manual compatibility checklist](compatibility.md) for differences
+from the stock instrument and [Pages setup](pages.md) for hosting.
 
-## Run locally
+## Play locally
 
-With Python 3.11+ installed, run from the repository root.
+Run from the repository root with Python 3.11+.
 
 ```sh
 python3 -m http.server 8765 --bind 127.0.0.1 --directory mnml/lab
 ```
 
-Open `http://localhost:8765/` in a current browser supporting Web Audio
-and AudioWorklet. Start at a low monitoring level. **Play** creates the
-audio context. Pause keeps your place. The square Stop button rewinds
-all lanes and resets voices, noise, envelopes and evolution while retaining
-edits. Reset kit restores the demo after confirmation. Edits live in memory
-and disappear on reload. Stop the local server with Ctrl+C.
+Open `http://localhost:8765/` in a current browser with AudioWorklet.
+Use low monitoring levels. Play, Record or playing a key starts audio.
+Space toggles playback. Pause silences voices and keeps the clock
+position. Stop or Escape rewinds, clearing voices, noise and evolution.
+Reset kit restores the demo after confirmation. Reload loses all edits
+and local clips. Use localhost or HTTPS because opening files directly
+can block browser modules. Ctrl+C stops the server.
 
-Use localhost or HTTPS. Opening the HTML from disk can block worklet
-modules. The static files use relative paths and require JavaScript MIME
-types for `.mjs`. They can run under a project subdirectory. No GitHub
-Pages deployment or settings change is part of this assignment.
+## Track and step controls
 
-## Make a pattern
+The default has nine drums, a dedicated stereo sample lane and one mono
+acid instrument. Select a row name to edit its sound. Each has a level
+slider, mute button and pan control. The dedicated acid panel follows
+the last selected acid row even while editing a drum. **+ Acid 2** adds
+a different patch and melody. Removing it preserves its edits until
+reload. Selection leaves sequenced voices alone.
 
-- **Draw** toggles pads. Select the track name to change its length
-  (1–16 sixteenths). Shortening a track hides later steps without deleting
-  them. **Generate** replaces only the active-length rhythm with the
-  selected Euclidean pulse count and signed rotation. Positive shifts
-  delay hits. **Clear track** turns off all 16 hits but retains step data.
-- **Edit** or Shift + click selects a pad without toggling it. The short
-  line shows velocity. Drum pitch is a semitone offset. Bass uses up to
-  four note selectors with C4 = MIDI 60. A plus on the pad means a chord.
-  The small chevron marks an accent. Gate is a percentage of the current
-  swung step duration. Use more than 100% for overlapping notes.
-- **Chance** runs from 0 to 100%. For a conditional hit, set **of** first,
-  then **On**. For example, 2 of 3 plays on track cycles 2, 5, 8 and so
-  on. Fill can be Any, Only or Never. All gates must pass. A dot denotes
-  chance or a condition. The latching **Fill** button enables the demo's
-  step-16 pickup clap.
-- **Seed** determines probability and evolution. **Evolve** is the chance
-  on each later lane cycle to rotate its written hit mask one step earlier
-  or later. Kick stays fixed. The pads show the written pattern. Pitch,
-  velocity, accent and gates stay at their original grid positions. Set
-  Evolve to zero to return immediately to the original rhythm. Stop and
-  play to reproduce the same decisions.
-- **BPM** covers 60–200. Swing lengthens the first sixteenth of each pair
-  and shortens the next by the same amount. The display counts global
-  16-step bars while each track wraps at its own length.
-- Drag knobs vertically, hold Shift for finer movement or use arrow keys.
-  Double-click a knob to restore its default. M mutes a lane. Use the
-  lane sliders for individual volume and Master for output level.
+- **Draw** toggles hits. **Edit** or Shift + click selects a pad without
+  toggling. A bar shows velocity, a dot marks chance or a condition and
+  a chevron marks accent. A plus after a pitch indicates multiple notes.
+- In Draw, set length from 1–16. Shortening hides later steps. **Preview**
+  auditions a Euclidean mask with the current pulses and rotation.
+  Positive rotation delays hits. Apply saves the mask. Cancel restores
+  the written rhythm. Clear track turns off all hits but keeps step data.
+- In Edit, set **of** before **On**. On 2 of 3 plays on track cycles
+  2, 5, 8… Chance and Fill must also pass. Try the Fill button for a
+  pickup clap on step 16. Each track wraps at its own length.
+- **Evolve** sets the probability of rotating a lane one step either
+  way on later cycles. Track 1 stays fixed. Pitches, gates and conditions
+  stay attached to grid positions. Set Evolve to zero to return to the
+  written rhythm. Stop and replay with the same seed to repeat decisions.
+  The [Python conventions](sequencing.md) carry over, but the browser's
+  indexed 32-bit draws differ from Python's random stream.
+- BPM spans 60–200. Swing delays offbeats while preserving pair length.
+  Drag knobs vertically, hold Shift for fine changes or use arrow keys.
+  Double-click restores the value from when that control was mounted.
 
-The [Python conventions](sequencing.md) carry over to the browser.
-Internally steps are zero-based, cycles one-based and each lane uses
-the base seed plus its zero-based lane number. The UI labels pads 01–16.
-The browser uses a 32-bit integer hash indexed by seed, cycle and step
-instead of Python's string-seeded random stream. Decisions are repeatable
-within each implementation. Identical numeric seeds can yield different
-hits between them.
+## Keyboard and recording
 
-## Listen and compare
+**Keyboard** targets the selected row. Play the piano with mouse or
+touch, or use A W S E D F T G Y H U J K for a chromatic octave. Use
+the octave buttons to move the starting C. C3 plays drums and samples
+at their untransposed pitch. Click away from number fields or selectors
+before playing computer keys.
 
-1. Start the demo in **Mono**. Solo each part by muting the others.
-   Check for the falling kick tone, clustered clap, short bright hats
-   and bass. Change Master and check that the scope and recent output
-   peak follow it. Zero should give silence. Return Master to 80%.
-2. Leave bass playing alone. Compare **Saw** and **Square**. Sweep
-   Cutoff and Reso. Env mod sets filter sweep depth. Env decay sets
-   how fast that sweep closes. Amp decay controls the independent
-   volume envelope towards sustain. Accent boosts marked notes and
-   their filter sweep. Compare step 7 into 8 using Glide around 150 ms.
-   **Mono** retriggers both envelopes. **Legato** keeps them running
-   on overlap. Both use the first pitch and return to a still-held
-   previous note when a shorter overlapping note ends.
-3. Switch to **Poly 2** to hear the opening fifth. Edit bass step 1
-   and add C3 and D♯3 in slots three and four. Switch to **Poly 4** to
-   hear them. Lengthen the gate and try successive chords. A free slot
-   is used first, then the oldest active note is stolen. Each note-on
-   owns a unique ID so a late release cannot cut off the new note.
-   Capacity limits the number of pitches taken in selector order.
-   Changing mode clears sounding bass voices.
-4. Unmute all lanes. Compare the same first bar from Stop, first with
-   ducking bypassed and then enabled. Try depth 80%, attack 5 ms and
-   release 300 ms. Listen for bass recovery after each kick. Mute the
-   kick to remove its trigger. Alternatively turn its slider to zero
-   to keep a silent trigger. Compare the bass meter with the master.
-5. Try a seven-step hat lane with three pulses and rotate it. Give one
-   active step 50% chance. Set Evolve above zero, note the seed, and
-   compare two passes from Stop. The playheads should wrap independently
-   and the decisions should repeat.
+- **Step write** enters a note at a selected pad, stopped or running.
+  Hold notes together to write a chord in a poly mode.
+- **Record** starts playback if needed and writes triggers and pitches
+  to the currently displayed sixteenth modulo lane length. A new note
+  replaces the step pitches unless adding to a held chord. Velocity,
+  gate and existing conditions remain editable. Recording is quantized
+  to the display clock and may land a step early near a boundary.
+- **Quick notes** and number keys 1–6 always play the last selected
+  acid instrument. Assign opens six pitch selectors for that patch.
+  Choose Done to play them. While writing from a drum row, quick notes
+  write to the acid row at the corresponding step.
+- Each press gets its own release token. Track changes, switching
+  keyboard mode, Stop and focus loss release manual notes. One-shots
+  play their finite tails. A running sequence continues on focus loss.
 
-## Signal path and limits
+## Drum and sample sound controls
 
-The worklet advances a sample clock, retaining fractional frames across
-steps. The UI only displays time and sends control changes. Kick uses a
-sine pitch sweep. Clap and hats use seeded filtered noise with different
-envelopes. Each bass slot has its own oscillator phase, glide, resonant
-low-pass state, amplitude and filter envelopes. The bass uses a smoothed
-waveform discontinuity and bounded drive. A kick starts a linear bass-only
-gain reduction and recovery. Depth is the fraction removed at maximum
-reduction. Retriggers start at the current reduction. Bypass clears it
-and passes unity gain. The stock instrument's routing remains unknown.
+Use Sound to assign a generated drum to any of rows 1–9. Kick controls
+set pitch sweep depth, modulation time, attack pulse and decay. Snare
+uses pitched body, overtone and snappy noise. Other drums have bipolar
+filtering, attack and decay. Nudge delays non-kick hits by 0–35 ms.
+Hat choke on rows 5–6 gives priority to the last trigger.
 
-At maximum settings the unit-bounded kick, clap and hat are scaled by
-0.28, 0.14 and 0.09. Bass sums N voices at 0.20 / √N per voice. The
-worst aligned four-voice sum is therefore bounded by 0.91 before Master.
-The output is mono. The display reports sample peaks with visual decay.
-It does not measure loudness or true peak. There is no automatic gain compensation.
-Real-time stability and sound quality depend on browser and device.
-Physical sound character, processor load and hardware polyphony remain
-unverified.
+Choose **Mono sample** on 7–9 or select **Stereo loop** on 10. Load a
+local file, then draw a hit or play C3. PCM WAV is a good starting point.
+The browser decodes locally at 48 kHz, averaging the first two channels
+for mono. Stereo preserves both channels and duplicates a mono source.
+No uploads, cloud storage or persistence. Choose short clips because
+decoding and transfer to the worklet require memory.
 
-## Automated checks
+- Negative filter values select low-pass, positive high-pass, zero bypass.
+  Start is a percentage of the file. Length is a percentage of the
+  remaining audio. Negative slope fades out and positive fades in.
+- Pitch changes speed with linear interpolation. A shift of +12 semitones
+  doubles playback speed. Tempo-following and independent stretching
+  remain future work.
+- Track 10 defaults to looping. A held key loops until release. Sequenced
+  hits restart the loop, which runs until Stop, pause or another trigger.
+  Crossfade overlaps up to half the selected region and shortens the
+  repeat period. Switch Loop off for finite one-shots.
 
-Run from the repository root with Node.js 24 and Python 3.11+.
-No package installation is required.
+## Acid patches and the mixer
+
+Saw, Square, Tri and Rect each feed a resonant low-pass with independent
+filter and amplitude envelopes. Rect exposes pulse width. **Drive**
+enables a nonlinear stage and its amount knob. Bypass leaves a safety
+bound for resonant overshoot. Mono retriggers on overlap, Legato continues
+its envelopes. Both take the first pitch and restore a held previous
+note when a shorter overlap ends. Poly 2 and Poly 4 allocate free slots
+first, then steal the oldest active owner. Each slot retains independent
+phase, pitch glide, filter and envelopes. Changing mode resets only that
+instrument. Gate scales the per-step percentage of the swung duration.
+
+Cutoff, resonance, filter modulation, decay rates, tuning, drive, level
+and pan affect ongoing audio. Oscillator changes are live. Velocity,
+accent amount and amp attack latch at a fresh attack. Gate determines
+scheduled note-off at onset. Glide acts on pitch transitions. Sample
+crop and drum nudge take effect at the next trigger.
+
+**Kick sounds → gain envelope → both acid tracks only.** Depth is the
+fraction removed at maximum reduction. Linear attack and release
+retrigger from current reduction. Bypass passes unity immediately.
+Muting a kick suppresses its triggers. Zeroing its slider keeps silent
+triggers. Bass listen solos the post-duck acid mix while preserving the
+keying. Bass and master meters show recent stereo sample peaks with
+visual decay. Reduction shows attenuation in dB. There is no master
+compressor or automatic gain compensation.
+
+At full level the ten non-acid rows have a combined absolute bound of
+0.595 per channel. Each acid voice contributes at most 0.095 / √N for
+capacity N. Two sets of four perfectly aligned voices add at most 0.38,
+for a 0.975 bound before Master. Pan only attenuates. These conservative
+fixed gains leave sparse poly patterns quieter than mono.
+
+## Investigating the reported small change
+
+Four-second, 48 kHz renders from Stop used the default demo for each
+revision. For isolated readings drum faders were zero with triggers
+retained. Values are wet minus bypass RMS in dB. The arrangements and
+gain budgets differ between revisions.
+
+| Version | Mode | Acid alone | Whole mix |
+| --- | --- | ---: | ---: |
+| PR #2, 55% depth, 6/240 ms | Mono | −1.46 | −0.42 |
+| PR #2 | Poly 4 | −1.70 | −0.21 |
+| Assignment 003, 82% depth, 3/360 ms | Mono | −3.56 | −0.91 |
+| Assignment 003 | Poly 4 | −4.39 | −0.31 |
+
+The earlier control did affect the audio. Drums dominated the whole-mix
+measurement in Poly 4. Filter timbre can change without much RMS change.
+The new tests compare the high-frequency content of sustained notes
+using first-difference RMS relative to signal RMS, alongside level,
+resonance, envelope, bypass and drive checks. These measurements apply
+only to the browser model. They do not establish a hardware cause.
+
+## Listening checks
+
+1. Start with Mono. Compare steps 7 and 8 in Legato with glide around
+   150 ms. Add Acid 2 and pan the pair apart. Change its patch, select
+   Snare, then return to Acid 1 and check the original tone.
+2. Choose Poly 4. Add C3 and D♯3 to the opening fifth. Use Bass listen.
+   Hold a chord, set Env mod to zero and sweep Cutoff from 145 to
+   2900 Hz. Raise resonance, compare Drive with bypass and try shorter
+   decay settings. Keep monitoring levels safe.
+3. Compare the first bar from Stop with ducking off and on. Watch
+   reduction, check for recovery after each kick, then disable Bass
+   listen and compare the same changes against the drums.
+4. Import a short stereo WAV. Check one-shot and loop playback, C3
+   against C4 and a held key during a track change. Verify Stop clears
+   the sound. Test the six acid keys while a drum row is selected.
+
+## Automated validation
+
+Run with Node.js 24 and Python 3.11+ from the repository root.
 
 ```sh
 node --test tests/*.test.mjs
 python3 -m unittest discover -s tests -v
 python3 -m mnml.sequencer
-```
-
-For a browser integration check, serve the repository root locally in a
-separate terminal.
-
-```sh
 python3 -m http.server 8766 --bind 127.0.0.1
 ```
 
-Open `http://localhost:8766/tests/worklet.html` and press **Run eight
-offline renders**. This silent test renders two bars at 120 BPM and
-48 kHz for each mode with and without ducking. It checks for nonzero
-signal, headroom, reduced RMS on this test pattern and sample agreement
-with the engine within 0.00001. Expect **PASS**. It exercises browser
-integration separately from the Node and Python CI jobs. Listening
-remains a human check.
+Open `http://localhost:8766/tests/worklet.html` and run ten offline
+renders. Expect PASS. This compares both output channels against the
+engine within 0.00001, checks peaks and RMS and verifies stereo
+separation for two panned synths. It runs separately from CI.
