@@ -14,15 +14,15 @@ const log = document.querySelector("pre");
 async function render(mode, enabled) {
   const pattern = newPattern();
   pattern.bpm = 120;
-  pattern.bass.mode = mode;
+  pattern.tracks[10].patch.mode = mode;
   pattern.duck.enabled = enabled;
   pattern.fill = mode === "POLY 4";
-  pattern.tracks[3].steps[0].notes = [36, 43, 48, 51];
-  const context = new OfflineAudioContext(1, 192000, 48000);
+  pattern.tracks[10].steps[0].notes = [36, 43, 48, 51];
+  const context = new OfflineAudioContext(2, 192000, 48000);
   await context.audioWorklet.addModule("../mnml/lab/processor.mjs");
   // Offline rendering can finish before asynchronous port messages arrive.
   const worklet = new AudioWorkletNode(context, "mnml-groovebox", {
-    numberOfInputs: 0, outputChannelCount: [1], processorOptions: { pattern, running: true },
+    numberOfInputs: 0, outputChannelCount: [2], processorOptions: { pattern, running: true },
   });
   worklet.connect(context.destination);
   const signal = (await context.startRendering()).getChannelData(0);
