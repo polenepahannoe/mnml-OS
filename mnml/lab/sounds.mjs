@@ -20,7 +20,7 @@ export class Drum {
   }
 
   trigger(pitch, velocity, patch) {
-    this.age = -Math.round((patch.sound.startsWith("Kick") ? 0 : patch.nudge) * this.rate / 1000);
+    this.age = 0 - Math.round((patch.sound.startsWith("Kick") ? 0 : patch.nudge) * this.rate / 1000);
     this.phase = this.low = this.filter.low = 0;
     this.gain = velocity / 100;
     this.pitch = pitch;
