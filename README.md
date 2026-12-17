@@ -19,14 +19,15 @@ python3 -m http.server 8765 --bind 127.0.0.1 --directory mnml/lab
 ```
 
 Open `http://localhost:8765/` in a modern browser, start with your
-monitor volume low and press **Play**. Try **Poly 2**, **Fill** and
-the **Ducking** switch. Choose **Edit** to change individual notes.
-The synth and drums are generated locally with Web Audio. There are
-no downloaded samples, package installs or hardware connections.
+monitor volume low and press **Play**. The default has nine drums, a
+stereo sample lane and a mono acid synth. Use **+ Acid 2** for a second
+independent melody. Select a row and open **Keyboard** to play or record.
+**Bass listen** lets you compare ducking with the drum triggers intact.
+All synthesis and sample decoding run locally. No packages are required.
 
-The [DSP lab guide](docs/groovebox.md) covers controls, audio comparisons,
-tests and limitations. The prototype explores musical ideas independently
-of the hardware. The stock mixer and voice allocation remain unverified.
+- [Playing, recording and audio checks](docs/groovebox.md)
+- [Prioritized manual compatibility checklist](docs/compatibility.md)
+- [GitHub Pages setup for the owner](docs/pages.md)
 
 ## Python research tools
 

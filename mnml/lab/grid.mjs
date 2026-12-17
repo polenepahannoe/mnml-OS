@@ -1,14 +1,15 @@
-import { $, clamp, icon, pad, segment } from "./controls.mjs";
-import { generate, names } from "./pattern.mjs";
+import { $, clamp, pad, segment } from "./controls.mjs";
+import { euclidean, names } from "./pattern.mjs";
 
 const pitches = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"];
-const noteName = n => pitches[n % 12] + (Math.floor(n / 12) - 1);
+export const noteName = n => pitches[n % 12] + (Math.floor(n / 12) - 1);
 
-export function setupGrid(pattern, update) {
+export function setupGrid(pattern, update, performance, onSelect, keyboardOpen) {
   const grid = $("#grid");
   const editor = $("#editor");
-  let lane = 3;
-  let index = 0;
+  grid.replaceChildren();
+  let lane = performance.lane;
+  let index = performance.index;
   let editing = false;
   const rows = [];
 
@@ -27,13 +28,15 @@ export function setupGrid(pattern, update) {
         const step = track.steps[i];
         button.disabled = i >= track.length;
         button.classList.toggle("chosen", editing && n === lane && i === index);
-        button.setAttribute("aria-pressed", step.active);
-        const note = n === 3 ? noteName(step.notes[0]) + (step.notes.length > 1 ? "+" : "") : "";
-        button.textContent = step.active ? note : "";
+        const active = track.preview?.[i] ?? step.active;
+        button.setAttribute("aria-pressed", active);
+        button.classList.toggle("preview", !!track.preview);
+        const note = track.patch ? noteName(step.notes[0]) + (step.notes.length > 1 ? "+" : "") : "";
+        button.textContent = active ? note : "";
         button.style.setProperty("--velocity", step.velocity + "%");
         button.classList.toggle("conditional", step.chance < 100 || step.every > 1 || step.fill !== null);
         button.classList.toggle("accent", step.accent);
-        const hint = `${names[n]} step ${i + 1} · ${step.active ? "On" : "Off"} ${note}`;
+        const hint = `${names[n]} step ${i + 1} · ${active ? "On" : "Off"} ${note}`;
         button.setAttribute("aria-label", hint);
         button.title = hint + " · Shift + click to edit";
       });
@@ -41,9 +44,15 @@ export function setupGrid(pattern, update) {
   }
 
   function choose(n, i, edit) {
+    if (pattern.tracks[lane].preview && (n !== lane || edit)) {
+      delete pattern.tracks[lane].preview;
+      update();
+    }
+    performance.select(n, i);
     lane = n;
     index = i;
     editing = edit;
+    onSelect();
     draw();
     showEditor();
   }
@@ -52,11 +61,13 @@ export function setupGrid(pattern, update) {
     const row = document.createElement("div");
     row.className = `row lane lane${n}`;
     row.innerHTML = `<div class="track">
-      <button class="name">${icon(names[n])}${names[n]}</button>
+      <button class="name"><small>${pad(n + 1)}</small>${names[n]}</button>
       <button class="mute" aria-label="Mute ${names[n]}" aria-pressed="false">M</button>
     </div>`;
-    row.querySelector(".name").onclick = () => choose(n, 0, false);
+    row.querySelector(".name").onclick = () => choose(n, 0, keyboardOpen());
     const mute = row.querySelector(".mute");
+    mute.setAttribute("aria-pressed", track.mute);
+    row.classList.toggle("muted", track.mute);
     mute.onclick = () => {
       track.mute = !track.mute;
       mute.setAttribute("aria-pressed", track.mute);
@@ -68,9 +79,11 @@ export function setupGrid(pattern, update) {
       button.className = "pad";
       button.onclick = e => {
         const edit = editing || e.shiftKey;
+        const preview = track.preview;
+        if (preview) delete track.preview;
         if (!edit) step.active = !step.active;
         choose(n, i, edit);
-        update();
+        if (!edit || preview) update();
       };
       row.append(button);
       return button;
@@ -137,20 +150,36 @@ export function setupGrid(pattern, update) {
     const track = pattern.tracks[lane];
     const step = track.steps[index];
     editor.className = `lane${lane}` + (editing ? " editing" : "");
-    editor.innerHTML = `<strong>${icon(names[lane])}${names[lane]}${editing ? " · " + pad(index + 1) : ""}</strong>`;
+    editor.innerHTML = `<strong>${pad(lane + 1)} · ${names[lane]}${editing ? " · " + pad(index + 1) : ""}</strong>`;
     [...$("#tools").children].forEach((button, i) => button.setAttribute("aria-pressed", i === +editing));
     if (!editing) {
+      if (track.preview) {
+        action("Apply", () => {
+          track.preview.forEach((value, i) => { track.steps[i].active = value; });
+          delete track.preview;
+          showEditor();
+          changed();
+        });
+        action("Cancel", () => {
+          delete track.preview;
+          showEditor();
+          changed();
+        });
+        editor.insertAdjacentHTML("beforeend", '<span class="hint">Auditioning Euclidean rhythm</span>');
+        return;
+      }
       number("Length", track, "length", 1, 16, () => {
         track.pulses = Math.min(track.pulses, track.length);
-        index = Math.min(index, track.length - 1);
+        performance.index = index = Math.min(index, track.length - 1);
         showEditor();
       });
       number("Pulses", track, "pulses", 0, track.length);
       number("Rotate", track, "rotation", -16, 16);
-      action("Generate", () => {
-        generate(track);
+      action("Preview", () => {
+        track.preview = euclidean(track.pulses, track.length, track.rotation);
+        showEditor();
         changed();
-      }).title = "Replace this lane's rhythm with a Euclidean pattern";
+      }).title = "Preview a Euclidean rhythm";
       editor.insertAdjacentHTML("beforeend", '<span class="hint">Euclidean rhythm</span>');
       action("Clear track", () => {
         track.steps.forEach(item => { item.active = false; });
@@ -159,8 +188,8 @@ export function setupGrid(pattern, update) {
       return;
     }
 
-    if (lane === 3) {
-      const options = Array.from({ length: 49 }, (_, i) => [i + 24, noteName(i + 24)]);
+    if (track.patch) {
+      const options = Array.from({ length: 85 }, (_, i) => [i + 12, noteName(i + 12)]);
       for (let i = 0; i < 4; i++) {
         select(i ? "+" : "Notes", i ? [[0, "–"], ...options] : options, step.notes[i] || 0, pitch => {
           step.notes[i] = pitch;
@@ -177,7 +206,7 @@ export function setupGrid(pattern, update) {
       });
       accent.setAttribute("aria-pressed", step.accent);
     } else {
-      number("Pitch ±", step.notes, 0, -12, 12);
+      number("Pitch ±", step.notes, 0, -36, 48);
     }
     number("Vel %", step, "velocity", 1, 100);
     number("Chance %", step, "chance", 0, 100);
@@ -190,18 +219,19 @@ export function setupGrid(pattern, update) {
       value => { step.fill = [null, true, false][value]; });
   }
 
-  segment($("#tools"), [false, true], false, edit => choose(lane, index, edit));
+  segment($("#tools"), [false, true], false, edit => { performance.releaseAll(); choose(lane, index, edit); });
   choose(lane, index, editing);
   let lastTick;
-  return (tick, peaks) => {
+  function display(tick, peaks) {
     rows.forEach(({ pads, track, meter }, n) => {
       if (tick !== lastTick) {
         pads.forEach((pad, i) => pad.classList.toggle("playing", i === tick % track.length));
       }
-      meter.style.width = Math.min(100, 100 * peaks[n] / 0.3) + "%";
+      meter.style.width = Math.min(100, 100 * (peaks[n] ?? 0) / 0.15) + "%";
     });
     if (tick === lastTick) return;
     lastTick = tick;
     [...ruler.children].forEach((label, i) => label.classList.toggle("now", tick >= 0 && i === tick % 16 + 1));
-  };
+  }
+  return { display, refresh() { draw(); showEditor(); }, edit() { choose(lane, index, true); } };
 }

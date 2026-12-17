@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { euclidean, generate, newPattern, stepAt, stepFrames } from "../mnml/lab/pattern.mjs";
 import { Voices, BassVoice } from "../mnml/lab/voices.mjs";
-import { Duck, Engine, levels } from "../mnml/lab/engine.mjs";
+import { Duck, Engine, levels, acidLevel } from "../mnml/lab/engine.mjs";
 
 const rate = 48000;
 
@@ -42,27 +42,27 @@ test("cycle gates wrap per lane and combine with fill and chance", () => {
 
 test("seeded probability is repeatable and insensitive to earlier step edits", () => {
   const p = newPattern();
-  for (const step of p.tracks[2].steps) step.chance = 50;
-  const expected = events(p, 2);
-  assert.deepEqual(events(p, 2), expected);
+  for (const step of p.tracks[4].steps) step.chance = 50;
+  const expected = events(p, 4);
+  assert.deepEqual(events(p, 4), expected);
   p.seed++;
-  assert.notDeepEqual(events(p, 2), expected);
+  assert.notDeepEqual(events(p, 4), expected);
   p.seed--;
-  p.tracks[2].steps[0].active = false;
-  assert.deepEqual(events(p, 2), expected.map((hit, i) => i % 16 !== 0 && hit));
+  p.tracks[4].steps[0].active = false;
+  assert.deepEqual(events(p, 4), expected.map((hit, i) => i % 16 !== 0 && hit));
 });
 
 test("evolution preserves loop one and kick and never writes back to the grid", () => {
   const p = newPattern();
-  const original = events(p, 3);
+  const original = events(p, 10);
   p.evolve = 100;
-  const evolved = events(p, 3);
+  const evolved = events(p, 10);
   assert.deepEqual(evolved.slice(0, 16), original.slice(0, 16));
   assert.notDeepEqual(evolved, original);
-  assert.deepEqual(events(p, 3), evolved);
+  assert.deepEqual(events(p, 10), evolved);
   assert.deepEqual(events(p, 0), events(newPattern(), 0));
   p.evolve = 0;
-  assert.deepEqual(events(p, 3), original);
+  assert.deepEqual(events(p, 10), original);
 });
 
 test("swing delays offbeats without changing the pair length", () => {
@@ -89,7 +89,7 @@ test("mono overlap restores held notes and ignores stale releases", () => {
 
 test("legato glides without restarting envelopes, mono retriggers", () => {
   for (const mode of ["MONO", "LEGATO"]) {
-    const bass = { ...newPattern().bass, mode };
+    const bass = { ...newPattern().tracks[10].patch, mode };
     const voice = new BassVoice(rate);
     const a = { pitch: 36, velocity: 100 };
     for (let i = 0; i < 1200; i++) voice.sample(a, bass);
@@ -120,18 +120,18 @@ for (const count of [2, 4]) {
 
 test("a four-note chord has distinct oscillators, filters and envelope state", () => {
   const p = newPattern();
-  p.bass.mode = "POLY 4";
-  p.tracks[3].steps[0].notes = [36, 40, 43, 48];
+  p.tracks[10].patch.mode = "POLY 4";
+  p.tracks[10].steps[0].notes = [36, 40, 43, 48];
   const engine = new Engine(rate, p);
   for (let i = 0; i < 1000; i++) engine.sample();
-  assert.equal(new Set(engine.voices.map(v => v.phase)).size, 4);
-  assert.equal(new Set(engine.voices.map(v => v.low)).size, 4);
-  engine.pool.noteOff(engine.pool.slots[2].id);
+  assert.equal(new Set(engine.instruments[10].voices.map(v => v.phase)).size, 4);
+  assert.equal(new Set(engine.instruments[10].voices.map(v => v.low)).size, 4);
+  engine.instruments[10].pool.noteOff(engine.instruments[10].pool.slots[2].id);
   engine.sample();
-  assert.ok(engine.voices[2].amp < engine.voices[1].amp);
+  assert.ok(engine.instruments[10].voices[2].amp < engine.instruments[10].voices[1].amp);
   engine.update(newPattern());
-  assert.equal(engine.voices.length, 1);
-  assert.equal(engine.pool.held.length, 0);
+  assert.equal(engine.instruments[10].voices.length, 1);
+  assert.equal(engine.instruments[10].pool.held.length, 0);
 });
 
 test("duck attack, release, retrigger continuity and full bypass", () => {
@@ -163,16 +163,19 @@ test("kick ducks only bass, muted kicks do not trigger it", () => {
   }
   const dry = peaks(false, false);
   const wet = peaks(true, false);
-  assert.deepEqual(wet.slice(0, 3), dry.slice(0, 3));
-  assert.ok(wet[3] < dry[3] / 2);
-  assert.equal(peaks(true, true)[3], dry[3]);
+  assert.deepEqual(wet.slice(0, 10), dry.slice(0, 10));
+  assert.ok(wet[10] < dry[10] / 2);
+  assert.equal(peaks(true, true)[10], dry[10]);
 });
 
 test("reset restores clock, voices, noise, duck and deterministic output", () => {
   const p = newPattern();
   p.evolve = 100;
+  p.choke = false;
+  p.tracks[9].steps[0].active = true;
   p.duck.enabled = true;
   const engine = new Engine(rate, p);
+  engine.clips.set(9, { rate, channels: [[0.5], [-0.5]] });
   const render = () => Float32Array.from({ length: rate * 3 }, () => engine.sample());
   const original = render();
   assert.ok(engine.tick > 16);
@@ -180,27 +183,30 @@ test("reset restores clock, voices, noise, duck and deterministic output", () =>
   engine.reset();
   assert.equal(engine.tick, 0);
   assert.equal(engine.frame, 0);
-  assert.deepEqual(engine.pool.held, []);
+  assert.deepEqual(engine.instruments[10].pool.held, []);
   assert.deepEqual(render(), original);
 });
 
 test("unity controls and four resonant bass notes stay inside mix budget", () => {
   const p = newPattern();
   p.master = 100;
-  Object.assign(p.bass, { mode: "POLY 4", resonance: 100, cutoff: 7000, accent: 100 });
+  Object.assign(p.tracks[10].patch, { mode: "POLY 4", resonance: 100, cutoff: 7000, accent: 100 });
   for (const track of p.tracks) {
     track.volume = 100;
     for (const step of track.steps) {
       Object.assign(step, { active: true, velocity: 100, accent: true, gate: 300 });
     }
   }
-  for (const step of p.tracks[3].steps) step.notes = [36, 36, 36, 36];
-  const bound = levels[0] + levels[1] + levels[2] + 2 * levels[3];
+  for (const step of p.tracks[10].steps) step.notes = [36, 36, 36, 36];
+  const bound = levels.reduce((sum, v) => sum + v) + 4 * acidLevel;
   assert.ok(bound < 1);
+  p.choke = false;
   for (const wave of ["Saw", "Square"]) {
-    p.bass.wave = wave;
+    p.tracks[10].patch.wave = wave;
     const engine = new Engine(rate, p);
+    engine.clips.set(9, { rate, channels: [[1], [1]] });
     for (let i = 0; i < rate; i++) engine.sample();
+    assert.ok(engine.masterPeak > 0 && engine.masterPeak <= bound);
     assert.ok(engine.peaks.every(peak => peak > 0 && peak <= bound));
   }
 });

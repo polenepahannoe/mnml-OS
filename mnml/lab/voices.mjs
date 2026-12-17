@@ -58,11 +58,12 @@ export class BassVoice {
 
   assign(note, bass) {
     if (note) {
-      this.target = 440 * 2 ** ((note.pitch - 69) / 12);
+      this.base = 440 * 2 ** ((note.pitch - 69) / 12);
+      this.target = this.base * 2 ** (bass.tune / 12);
       const overlap = this.owner !== null;
       if (!overlap || !bass.glide) this.hz = this.target;
       if (!overlap || bass.mode !== "LEGATO") {
-        this.attack = Math.round(this.rate * 0.003);
+        this.attack = Math.round(this.rate * bass.ampAttack / 1000);
         this.env = 1;
         this.strength = note.velocity / 100;
         this.boost = note.accent ? bass.accent / 100 : 0;
@@ -85,13 +86,19 @@ export class BassVoice {
     }
     this.env *= 1 - 1 / (ms * bass.envDecay);
 
+    this.target = this.base * 2 ** (bass.tune / 12);
     this.hz += (this.target - this.hz) / Math.max(1, ms * bass.glide / 3);
     const delta = this.hz / this.rate;
     const t = this.phase;
     this.phase = (t + delta) % 1;
-    const wave = bass.wave === "Saw"
-      ? 2 * t - 1 - edge(t, delta)
-      : (t < 0.5 ? 1 : -1) + edge(t, delta) - edge((t + 0.5) % 1, delta);
+    const width = bass.wave === "Rect" ? bass.width / 100 : 0.5;
+    let wave;
+    if (bass.wave === "Saw") wave = 2 * t - 1 - edge(t, delta);
+    else if (bass.wave === "Triangle") wave = 1 - 4 * Math.abs(t - 0.5);
+    else {
+      const pulse = (t < width ? 1 : -1) + edge(t, delta) - edge((t + 1 - width) % 1, delta);
+      wave = (pulse - (2 * width - 1)) / (2 * Math.max(width, 1 - width));
+    }
 
     // Topology-preserving state-variable filter, with a bounded cutoff.
     const cutoff = bass.cutoff * 2 ** (this.env * (bass.envAmount / 20 + this.boost));
@@ -101,6 +108,9 @@ export class BassVoice {
     const low = this.low + g * band;
     this.band = 2 * band - this.band;
     this.low = 2 * low - this.low;
-    return Math.tanh(low * 1.6) * this.amp * this.strength * (0.72 + 0.28 * this.boost);
+    // The safety bound only catches resonant overshoot in the dry path.
+    const tone = bass.driven ? Math.tanh(low * (1 + bass.drive / 10))
+      : Math.max(-1, Math.min(1, low * 0.82));
+    return tone * this.amp * this.strength * (0.72 + 0.28 * this.boost);
   }
 }

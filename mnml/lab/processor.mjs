@@ -7,25 +7,35 @@ class Groovebox extends AudioWorkletProcessor {
     this.running = processorOptions.running ?? false;
     this.untilReport = 0;
     this.port.onmessage = ({ data }) => {
-      if (data.pattern) this.engine.update(data.pattern);
-      if (data.reset) this.engine.reset();
+      const engine = this.engine;
+      if (data.pattern) engine.update(data.pattern);
+      if (data.clip) engine.clips.set(data.lane, data.clip);
+      if (data.note) {
+        const { lane, pitch, token } = data.note;
+        engine.trigger(lane, pitch, 90, Infinity, false, token);
+      }
+      if (data.release !== undefined) engine.release(data.release);
+      if (data.reset) engine.reset();
+      else if (data.running === false) engine.silence();
       if (data.running !== undefined) this.running = data.running;
     };
   }
 
   process(inputs, outputs) {
-    const output = outputs[0][0];
-    if (this.running) {
-      const engine = this.engine;
-      for (let i = 0; i < output.length; i++) output[i] = engine.sample();
-      this.untilReport -= output.length;
-      if (this.untilReport <= 0) {
-        this.port.postMessage({
-          tick: engine.tick - 1, peaks: engine.peaks, reduction: engine.duck.reduction,
-        });
-        engine.peaks.fill(0);
-        this.untilReport = sampleRate / 40;
-      }
+    const [left, right] = outputs[0];
+    const engine = this.engine;
+    for (let i = 0; i < left.length; i++) {
+      left[i] = engine.sample(this.running);
+      if (right) right[i] = engine.right;
+    }
+    this.untilReport -= left.length;
+    if (this.untilReport <= 0) {
+      this.port.postMessage({
+        tick: engine.tick - 1, peaks: engine.peaks, reduction: engine.reduction,
+        master: engine.masterPeak, bass: engine.bassPeak,
+      });
+      engine.clearMeters();
+      this.untilReport = sampleRate / 40;
     }
     return true;
   }
